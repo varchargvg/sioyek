@@ -4,7 +4,9 @@
 #include <map>
 #include <qdir.h>
 //#include <ui.h>
-
+#ifdef SIOYEK_ANDROID
+extern Path android_config_path;
+#endif
 int FONT_SIZE = -1;
 int STATUS_BAR_FONT_SIZE = -1;
 float BACKGROUND_COLOR[3] = { 0.97f, 0.97f, 0.97f };

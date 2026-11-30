@@ -18,7 +18,7 @@
     fhs = pkgs.buildFHSEnv {
       name = "android-qt-env";
       targetPkgs = p: with p; [
-        android.androidsdk jdk17 gradle cmake ninja gcc git
+        android.androidsdk jdk17 gradle cmake ninja gcc git gnumake perl zip unzip file which krb5 dbus
         python3 python3Packages.pip unzip zlib
         libGL fontconfig freetype libxkbcommon glib
         xorg.libX11 xorg.libxcb

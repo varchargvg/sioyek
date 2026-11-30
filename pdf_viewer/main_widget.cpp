@@ -2356,7 +2356,6 @@ void MainWidget::key_event(bool released, QKeyEvent* kevent, bool is_auto_repeat
             is_meta_pressed,
             kevent->modifiers() & Qt::AltModifier,
             &num_repeats);
-        qWarning() << "SIOYEK_HANDLE_KEY" << (commands ? QString::fromStdString(commands->get_name()) : QString("null"));
         
         if (SHOW_COMMAND_HINTS && !input_handler->is_on_final_or_root_node()){
             auto commands_with_current_prefix = input_handler->get_commands_with_current_prefix();

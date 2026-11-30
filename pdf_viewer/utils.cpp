@@ -4303,7 +4303,9 @@ QtTextToSpeechHandler::QtTextToSpeechHandler() {
 }
 
 QtTextToSpeechHandler::~QtTextToSpeechHandler() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     QObject::disconnect(tts, &QTextToSpeech::sayingWord, nullptr, nullptr);
+#endif
     QObject::disconnect(tts, &QTextToSpeech::stateChanged, nullptr, nullptr);
     delete tts;
 }
@@ -4325,20 +4327,30 @@ void QtTextToSpeechHandler::set_rate(float rate) {
 }
 
 bool QtTextToSpeechHandler::is_pausable() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     return tts->engineCapabilities().testFlag(QTextToSpeech::Capability::PauseResume);
+#else
+    return false;
+#endif
 }
 
 bool QtTextToSpeechHandler::is_word_by_word() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     return tts->engineCapabilities().testFlag(QTextToSpeech::Capability::WordByWordProgress);
+#else
+    return false;
+#endif
 }
 
 void QtTextToSpeechHandler::set_word_callback(std::function<void(int, int)> callback) {
-    QObject::disconnect(tts, &QTextToSpeech::sayingWord, nullptr, nullptr);
     word_callback = callback;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    QObject::disconnect(tts, &QTextToSpeech::sayingWord, nullptr, nullptr);
 
     QObject::connect(tts, &QTextToSpeech::sayingWord, [&](const QString& word, qsizetype id, qsizetype start, qsizetype length) {
         word_callback.value()(start, length);
     });
+#endif
 }
 
 void QtTextToSpeechHandler::set_state_change_callback(std::function<void(QString)> callback) {
