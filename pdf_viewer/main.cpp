@@ -1,3 +1,4 @@
+#include <QFile>
 #include <iostream>
 #include <vector>
 #include <string>
@@ -100,13 +101,14 @@ Path global_database_file_path(L"");
 
 #ifdef SIOYEK_MOBILE
 Path tutorial_path(L":/tutorial.pdf");
-Path android_config_path(L"");
 #else
 Path tutorial_path(L"");
 #endif
 
 #ifdef SIOYEK_ANDROID
-extern Path android_config_path;
+Path android_config_path(L"");
+extern std::wstring VOLUME_UP_COMMAND;
+extern std::wstring VOLUME_DOWN_COMMAND;
 #endif
 
 Path last_opened_file_address_path(L"");
@@ -215,6 +217,20 @@ void configure_paths_android() {
     local_database_file_path = standard_data_path.slash(L"local.db");
     global_database_file_path = standard_data_path.slash(L"shared.db");
     android_config_path = standard_data_path.slash(L"saved.config");
+
+    // Copy the embedded default keybindings to a real file and use it.
+    {
+        QFile res(":/pdf_viewer/keys.config");
+        if (res.open(QIODevice::ReadOnly)) {
+            QByteArray data = res.readAll();
+            default_keys_path = standard_data_path.slash(L"keys.config");
+            QFile out(QString::fromStdWString(default_keys_path.get_path()));
+            if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                out.write(data);
+            }
+        }
+        user_keys_paths.push_back(standard_data_path.slash(L"keys_user.config"));
+    }
     tutorial_path = Path(L":/tutorial.pdf");
     downloaded_papers_path = standard_data_path.slash(L"downloads");
 }

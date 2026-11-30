@@ -925,6 +925,7 @@ MainWidget::MainWidget(fz_context* mupdf_context,
 
 
     setMouseTracking(true);
+    setFocusPolicy(Qt::StrongFocus);
     setAcceptDrops(true);
     setAttribute(Qt::WA_DeleteOnClose);
     setAttribute(Qt::WA_AcceptTouchEvents);
@@ -1718,6 +1719,12 @@ void MainWidget::handle_escape() {
 }
 
 void MainWidget::keyPressEvent(QKeyEvent* kevent) {
+    qWarning() << "SIOYEK_KEY_PRESS"
+               << "key:" << kevent->key()
+               << "text:" << kevent->text()
+               << "modifiers:" << kevent->modifiers()
+               << "focus:" << hasFocus();
+
     if (TOUCH_MODE) {
         if (kevent->key() == Qt::Key_Back) {
             if (current_widget_stack.size() > 0) {
@@ -1732,6 +1739,12 @@ void MainWidget::keyPressEvent(QKeyEvent* kevent) {
 }
 
 void MainWidget::keyReleaseEvent(QKeyEvent* kevent) {
+    qWarning() << "SIOYEK_KEY_RELEASE"
+               << "key:" << kevent->key()
+               << "text:" << kevent->text()
+               << "modifiers:" << kevent->modifiers()
+               << "focus:" << hasFocus();
+
     key_event(true, kevent, kevent->isAutoRepeat());
 }
 
@@ -2343,6 +2356,7 @@ void MainWidget::key_event(bool released, QKeyEvent* kevent, bool is_auto_repeat
             is_meta_pressed,
             kevent->modifiers() & Qt::AltModifier,
             &num_repeats);
+        qWarning() << "SIOYEK_HANDLE_KEY" << (commands ? QString::fromStdString(commands->get_name()) : QString("null"));
         
         if (SHOW_COMMAND_HINTS && !input_handler->is_on_final_or_root_node()){
             auto commands_with_current_prefix = input_handler->get_commands_with_current_prefix();
@@ -5087,6 +5101,12 @@ void MainWidget::set_inverse_search_command(const std::wstring& new_command) {
 }
 
 void MainWidget::focusInEvent(QFocusEvent* ev) {
+#ifdef SIOYEK_ANDROID
+    QQuickWidget::focusInEvent(ev);
+#else
+    QMainWindow::focusInEvent(ev);
+#endif
+
     int index = -1;
     for (size_t i = 0; i < windows.size(); i++) {
         if (windows[i] == this) {
@@ -8978,7 +8998,9 @@ TextToSpeechHandler* MainWidget::get_tts() {
     });
 
 #else
-    QObject::connect(tts, &QTextToSpeech::stateChanged, [&](QTextToSpeech::State state) {
+    QObject::connect(
+            static_cast<QtTextToSpeechHandler*>(tts)->tts,
+            &QTextToSpeech::stateChanged, [&](QTextToSpeech::State state) {
         if ((state == QTextToSpeech::Ready) || (state == QTextToSpeech::Error)) {
             if (is_reading) {
                 move_visual_mark(1);
@@ -12060,7 +12082,7 @@ QString MainWidget::perform_network_request_with_headers(QString method, QString
             reply = network_manager.post(req, QJsonDocument(request).toJson());
         }
         else {
-            reply = network_manager.get(req, QJsonDocument(request).toJson());
+            reply = network_manager.get(req);
         }
 
         QObject::connect(reply, &QNetworkReply::readyRead, [reply, is_done, response]() {

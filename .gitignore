@@ -397,3 +397,6 @@ flake*
 # ctags
 tags
 .vscode
+
+!flake.nix
+!flake.lock
